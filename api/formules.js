@@ -3,7 +3,7 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABA
 
 function sanitizeFormule(body) {
   let price = (body.price || "0,00 €").toString().trim();
-  if (!price.includes("€")) {
+  if (!price.includes("€") && !price.includes("%")) {
     price = `${price} €`;
   }
   return {
@@ -63,7 +63,7 @@ export default async function handler(req, res) {
       if (req.body.qty !== undefined) updateData.qty = parseInt(req.body.qty) || 1;
       if (req.body.price !== undefined) {
         let p = req.body.price.toString().trim();
-        if (!p.includes("€")) p = `${p} €`;
+        if (!p.includes("€") && !p.includes("%")) p = `${p} €`;
         updateData.price = p;
       }
 
