@@ -82,13 +82,14 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "PUT") {
-      const targetId = id || req.body?.id;
-      const val = parseInt(req.body.value) || parseInt(req.body.discount_percent) || 10;
-      const payload = {
-        ...req.body,
-        discount_percent: val,
-        value: val
-      };
+      const targetId = id || req.query?.id || req.body?.id;
+      const payload = { ...req.body };
+      if (payload.value !== undefined || payload.discount_percent !== undefined) {
+        const val = parseInt(payload.value) || parseInt(payload.discount_percent) || 10;
+        payload.discount_percent = val;
+        payload.value = val;
+      }
+      delete payload.id;
 
       let resp = await fetch(`${SUPABASE_URL}/rest/v1/promocodes?id=eq.${targetId}`, {
         method: "PATCH",
@@ -102,12 +103,13 @@ export default async function handler(req, res) {
       });
 
       if (!resp.ok) {
-        const fallback = {
-          code: payload.code,
-          discount_percent: val,
-          active: payload.active !== undefined ? payload.active : 1,
-          max_uses: parseInt(payload.max_uses) || 0
-        };
+        const fallback = {};
+        if (payload.category !== undefined) fallback.category = payload.category;
+        if (payload.code !== undefined) fallback.code = payload.code;
+        if (payload.active !== undefined) fallback.active = payload.active;
+        if (payload.discount_percent !== undefined) fallback.discount_percent = payload.discount_percent;
+        if (payload.max_uses !== undefined) fallback.max_uses = parseInt(payload.max_uses) || 0;
+
         resp = await fetch(`${SUPABASE_URL}/rest/v1/promocodes?id=eq.${targetId}`, {
           method: "PATCH",
           headers: {
